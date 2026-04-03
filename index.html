@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EllenA Mat</title>
+
+<!-- Fonte cursiva -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #eef2ff, #f8fbff);
+  margin: 0;
+  text-align: center;
+}
+
+/* Nome estilo professora */
+h1 {
+  margin-top: 20px;
+  font-family: 'Pacifico', cursive;
+  font-size: 38px;
+  color: #2c3e50;
+}
+
+/* Logo */
+.logo img {
+  max-width: 320px;
+  width: 90%;
+  margin: 10px auto 20px;
+  display: block;
+}
+
+/* Container */
+.container {
+  padding: 20px;
+}
+
+/* Cards em colunas */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 900px;
+  margin: auto;
+}
+
+/* Card */
+.card {
+  padding: 18px;
+  border-radius: 15px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-5px) scale(1.03);
+}
+
+/* Número do bloco */
+.numero {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  background: rgba(255,255,255,0.3);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* Cores */
+.adicao { background: linear-gradient(135deg, #4CAF50, #66bb6a); }
+.subtracao { background: linear-gradient(135deg, #ff7043, #ff8a65); }
+.multiplicacao { background: linear-gradient(135deg, #fbc02d, #ffd54f); color:#333; }
+.divisao { background: linear-gradient(135deg, #42a5f5, #64b5f6); }
+.tabuada { background: linear-gradient(135deg, #7e57c2, #9575cd); }
+
+/* Exercícios */
+.exercise {
+  background: white;
+  margin: 8px auto;
+  padding: 12px;
+  border-radius: 10px;
+  max-width: 420px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* Inputs */
+input {
+  width: 60px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+/* Correção */
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+
+/* Botões */
+button {
+  margin: 12px;
+  padding: 12px 22px;
+  border: none;
+  background: linear-gradient(135deg, #3498db, #5dade2);
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+/* Responsivo */
+@media(max-width:700px){
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width:450px){
+  .cards { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>EllenA Mat</h1>
+
+<div class="logo">
+  <img src="logo.png" alt="Logo Eu amo matemática">
+</div>
+
+<div id="menu" class="cards"></div>
+<div id="exercises" style="display:none;"></div>
+
+<button id="submitBtn" style="display:none;">Enviar</button>
+<button id="retryBtn" style="display:none;">Refazer erros</button>
+<button onclick="voltar()">Voltar</button>
+
+</div>
+
+<script>
+
+const topics = [
+  {name:"Adição sem reserva", class:"adicao"},
+  {name:"Adição com reserva", class:"adicao"},
+  {name:"Subtração sem reserva", class:"subtracao"},
+  {name:"Subtração com reserva", class:"subtracao"},
+  {name:"Tabuada", class:"tabuada"},
+  {name:"Multiplicação", class:"multiplicacao"},
+  {name:"Divisão exata", class:"divisao"},
+  {name:"Divisão não exata", class:"divisao"}
+];
+
+let used = new Set();
+let exercises = [];
+let errors = [];
+
+const menu = document.getElementById("menu");
+const exercisesDiv = document.getElementById("exercises");
+const submitBtn = document.getElementById("submitBtn");
+const retryBtn = document.getElementById("retryBtn");
+
+topics.forEach((topic, index) => {
+  let card = document.createElement("div");
+  card.className = "card " + topic.class;
+
+  card.innerHTML = `
+    <div class="numero">${index + 1}</div>
+    ${topic.name}
+  `;
+
+  card.onclick = () => start(topic.name);
+  menu.appendChild(card);
+});
+
+function rand(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function unique(key){
+  if(used.has(key)) return false;
+  used.add(key);
+  return true;
+}
+
+function generateExercise(topic){
+  let a,b,key;
+
+  while(true){
+
+    if(topic.includes("Adição")){
+      a=rand(10,99);
+      b=rand(10,99);
+
+      if(topic.includes("sem") && (a%10 + b%10 >=10)) continue;
+      if(topic.includes("com") && (a%10 + b%10 <10)) continue;
+
+      key=`${a}+${b}`;
+      if(unique(key)) return {q:`${a} + ${b}`, a:a+b};
+    }
+
+    if(topic.includes("Subtração")){
+      a=rand(10,99);
+      b=rand(1,a);
+
+      if(topic.includes("sem") && (a%10 < b%10)) continue;
+      if(topic.includes("com") && (a%10 >= b%10)) continue;
+
+      key=`${a}-${b}`;
+      if(unique(key)) return {q:`${a} - ${b}`, a:a-b};
+    }
+
+    if(topic==="Tabuada"){
+      a=rand(1,10);
+      b=rand(1,10);
+      key=`${a}x${b}`;
+      if(unique(key)) return {q:`${a} × ${b}`, a:a*b};
+    }
+
+    if(topic==="Multiplicação"){
+      a=rand(10,99);
+      b=rand(2,9);
+      key=`${a}x${b}`;
+      if(unique(key)) return {q:`${a} × ${b}`, a:a*b};
+    }
+
+    if(topic==="Divisão exata"){
+      b=rand(2,10);
+      let r=rand(2,20);
+      a=b*r;
+      key=`${a}/${b}`;
+      if(unique(key)) return {q:`${a} ÷ ${b}`, a:r};
+    }
+
+    if(topic==="Divisão não exata"){
+      b=rand(2,10);
+      a=rand(10,99);
+      let r=Math.floor(a/b);
+      let resto=a%b;
+
+      if(resto===0) continue;
+
+      key=`${a}/${b}`;
+      if(unique(key)) return {q:`${a} ÷ ${b}`, a:r, r:resto, type:"resto"};
+    }
+
+  }
+}
+
+function start(topic){
+  menu.style.display="none";
+  exercisesDiv.style.display="block";
+  submitBtn.style.display="inline-block";
+
+  used.clear();
+  exercises=[];
+  errors=[];
+  exercisesDiv.innerHTML="";
+
+  for(let i=0;i<20;i++){
+    let ex=generateExercise(topic);
+    exercises.push(ex);
+
+    let div=document.createElement("div");
+    div.className="exercise";
+
+    if(ex.type==="resto"){
+      div.innerHTML=`
+        ${ex.q} = 
+        <input id="res${i}" placeholder="Q">
+        resto <input id="rest${i}" placeholder="R">
+        <span id="icon${i}"></span>
+      `;
+    } else {
+      div.innerHTML=`
+        ${ex.q} = 
+        <input id="res${i}">
+        <span id="icon${i}"></span>
+      `;
+    }
+
+    exercisesDiv.appendChild(div);
+  }
+}
+
+submitBtn.onclick=()=>{
+  errors=[];
+
+  exercises.forEach((ex,i)=>{
+    let val=Number(document.getElementById(`res${i}`).value);
+    let icon=document.getElementById(`icon${i}`);
+
+    if(ex.type==="resto"){
+      let resto=Number(document.getElementById(`rest${i}`).value);
+
+      if(val===ex.a && resto===ex.r){
+        icon.innerHTML=" ✔️";
+        icon.className="correct";
+      } else {
+        icon.innerHTML=" ❌";
+        icon.className="wrong";
+        errors.push(i);
+      }
+
+    } else {
+      if(val===ex.a){
+        icon.innerHTML=" ✔️";
+        icon.className="correct";
+      } else {
+        icon.innerHTML=" ❌";
+        icon.className="wrong";
+        errors.push(i);
+      }
+    }
+  });
+
+  if(errors.length>0) retryBtn.style.display="inline-block";
+};
+
+retryBtn.onclick=()=>{
+  errors.forEach(i=>{
+    document.getElementById(`res${i}`).value="";
+    document.getElementById(`icon${i}`).innerHTML="";
+    let rest=document.getElementById(`rest${i}`);
+    if(rest) rest.value="";
+  });
+};
+
+function voltar(){
+  location.reload();
+}
+
+</script>
+
+</body>
+</html>
