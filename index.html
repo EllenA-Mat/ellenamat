@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
@@ -164,7 +164,6 @@ button.secondary { background: linear-gradient(135deg, #95a5a6, #7f8c8d); }
 </div>
 
 <script>
-/* LÓGICA DE EXERCÍCIOS PRESERVADA */
 const topics = [
   {name: "Adição sem reserva", class: "adicao"},
   {name: "Adição com reserva", class: "adicao"},
@@ -233,25 +232,34 @@ function generate(topic, i) {
   let digits = getDigitCount(i);
   let a, b, qText, ans, rest = null, type = "normal";
 
-  for (let attempt = 0; attempt < 200; attempt++) {
+  // Aumentamos as tentativas para garantir que encontre uma conta válida
+  for (let attempt = 0; attempt < 500; attempt++) {
+    a = undefined; b = undefined; qText = undefined; ans = undefined; rest = null; type = "normal";
+
     if (topic === "Adição sem reserva") {
       [a, b] = genNoCarry(digits);
+      qText = a + " + " + b;
     } else if (topic === "Adição com reserva") {
       a = rand(Math.pow(10, digits-1), Math.pow(10, digits)-1);
       b = rand(Math.pow(10, digits-1), Math.pow(10, digits)-1);
       if(!checkCarry(a, b)) continue;
+      qText = a + " + " + b;
     } else if (topic === "Subtração sem reserva") {
       [a, b] = genNoBorrow(digits);
+      qText = a + " - " + b;
     } else if (topic === "Subtração com reserva") {
       a = rand(Math.pow(10, Math.max(1, digits-1)), Math.pow(10, digits)-1);
       b = rand(Math.pow(10, Math.max(1, digits-1)), a);
       if(digits === 1) { a = rand(10, 18); b = rand(a-9, 9); }
       if(!checkBorrow(a, b)) continue;
+      qText = a + " - " + b;
     } else if (topic === "Tabuada") {
       a = rand(1, 10); b = rand(1, 10);
+      qText = a + " × " + b;
     } else if (topic === "Multiplicação") {
       a = rand(Math.pow(10, digits-1), Math.pow(10, digits)-1);
       b = rand(2, 9);
+      qText = a + " × " + b;
     } else if (topic === "Divisão exata") {
       b = rand(2, 10); ans = rand(2, 50); a = b * ans;
       qText = a + " ÷ " + b;
@@ -262,20 +270,19 @@ function generate(topic, i) {
       qText = a + " ÷ " + b; type = "resto";
     }
 
-    if(!qText) {
-       if(topic.includes("Adição")) qText = a + " + " + b;
-       else if(topic.includes("Subtração")) qText = a + " - " + b;
-       else qText = a + " × " + b;
-    }
+    if(!qText) continue;
     
-    ans = ans !== undefined ? ans : eval(qText.replace('×','*').replace('÷','/'));
+    // Calcula o resultado final se ainda não foi definido (para somas/subs/mults)
+    if(ans === undefined) {
+      ans = eval(qText.replace('×','*').replace('÷','/'));
+    }
 
     if (!usedQuestions.has(qText)) {
       usedQuestions.add(qText);
       return { q: qText, a: ans, r: rest, type: type };
     }
   }
-  return { q: "Erro", a: 0 };
+  return { q: "1 + 1", a: 2, r: null, type: "normal" }; // Fallback seguro
 }
 
 function start(topic) {
@@ -310,8 +317,9 @@ document.getElementById("submitBtn").onclick = () => {
     let isCorrect = false;
 
     if (ex.type === "resto") {
-      let resto = Number(document.getElementById("rest" + i).value);
-      isCorrect = (resInput.value !== "" && val === ex.a && resto === ex.r);
+      let restoInput = document.getElementById("rest" + i);
+      let resto = Number(restoInput.value);
+      isCorrect = (resInput.value !== "" && restoInput.value !== "" && val === ex.a && resto === ex.r);
     } else {
       isCorrect = (resInput.value !== "" && val === ex.a);
     }
